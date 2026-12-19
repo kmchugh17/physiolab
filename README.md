@@ -1,6 +1,6 @@
 # PhysioLab Avatar
 
-An experimental educational application for exploring compound-related biological pathways, recording personal intake history, and inspecting a schematic physiological avatar. V3 is a static browser app without dependencies or external services.
+An experimental educational application for exploring compound-related biological pathways, recording personal intake history, and inspecting a schematic physiological avatar. V5.0 is a static browser app without dependencies or external services.
 
 ## Run
 
@@ -11,6 +11,7 @@ Open `index.html` in your browser, or serve the repository with a static web ser
 - `index.html`: application interface.
 - `src/app.js`: avatar renderer, UI, intake/observation ledger, and catalogue import.
 - `src/styles.css`: responsive UI styles.
+- `src/observation-history.js`: display-only measurement parsing and series grouping; units and sources are kept distinct.
 - `data/compound_registry.json`: canonical scientific dataset (138 entries; 47 qualitative mappings, 91 pending review).
 - `src/registry.js`: generated browser payload; regenerate using `node scripts/build-registry.cjs`.
 - `prototypes/`: archived self-contained V1, V2 and V3 prototypes.
@@ -22,3 +23,5 @@ Run `npm test` (Node.js required, no packages to install).
 ## Privacy and scientific limitations
 
 Personal intake logs and observations live in browser storage; neither data nor backups should be committed. The application does not infer safety, diagnose conditions, recommend dosage, or predict individual physiological state. Tissue mappings are educational references, not measured response or simultaneous effects. Pending entries are log-only. Population PK observations are distinct from individually validated models; none is currently enabled.
+
+The Simulator workspace compares hypothetical creatine protocols using biopsy anchors and explicitly unvalidated mathematical scenarios. See docs/CREATINE_REFERENCE.md.
