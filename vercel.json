@@ -1,0 +1,5 @@
+{
+  "framework": null,
+  "buildCommand": "npm run build && mkdir -p public/src && cp index.html public/ && cp src/*.js src/*.css public/src/",
+  "outputDirectory": "public"
+}
