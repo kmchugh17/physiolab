@@ -1,0 +1,38 @@
+const fs=require('fs'),vm=require('vm'),assert=require('assert');
+const path=require('path'),root=path.resolve(__dirname,'..'); const html=fs.readFileSync(path.join(root,'index.html'),'utf8'),js=fs.readFileSync(path.join(root,'src','registry.js'),'utf8')+'\n'+fs.readFileSync(path.join(root,'src','app.js'),'utf8');
+const els={}; const styles={addColorStop(){}}; const ctx=new Proxy({}, {get(o,k){return o[k]||(k==='createRadialGradient'?()=>styles:()=>{})},set(o,k,v){o[k]=v;return true}});
+function el(id){if(!els[id]){if(!html.includes('id="'+id+'"'))throw Error('Missing element: '+id);els[id]={id,value:'',innerHTML:'',textContent:'',hidden:false,classList:{toggle(){},add(){},remove(){}},getBoundingClientRect:()=>({width:600,height:610,left:0,top:0}),getContext:()=>ctx,showModal(){},close(){},setPointerCapture(){}}}return els[id]}
+for(const m of html.matchAll(/id="([^"]+)"/g))el(m[1]); let store={},frame;let context={document:{getElementById:el,querySelectorAll:()=>[],createElement:()=>({click(){}})},localStorage:{getItem:k=>store[k],setItem:(k,v)=>store[k]=v},performance:{now:()=>100},requestAnimationFrame:f=>frame=f,devicePixelRatio:1,Date,Math,Number,JSON,Intl,Map,Set,Array,Object,String,console,setTimeout:()=>1,clearTimeout(){},confirm:()=>true,Blob,URL}; vm.createContext(context);vm.runInContext(js,context);
+assert.equal(els.count.textContent,'138 of 138 compounds');assert.equal(els.compoundName.textContent,'Creatine monohydrate');frame(200);
+vm.runInContext('select("caffeine"); renderAvatar(); view="cell"; renderAvatar(); view="shell"; renderAvatar(); view="anatomy";',context);
+assert.equal(els.compoundName.textContent,'Caffeine');
+els.demoToggle.onclick();assert.equal(els.exposureCount.textContent,0);
+els.amount.value='100';els.unit.value='mg';els.at.value=vm.runInContext("isoLocal(Date.now()-3600000)",context);
+els.logCompound.value='caffeine';els.record.onclick();assert.equal(els.exposureCount.textContent,1);
+els.customName.value='Test custom';els.customCategory.value='Example';els.saveCompound.onclick();assert.equal(els.count.textContent,'139 of 139 compounds');
+els.stackMap.onclick();vm.runInContext('renderAvatar()',context);
+els.obsValue.value='65 bpm';els.obsType.value='Resting heart rate';els.obsAt.value=els.at.value;els.obsSource.value='manual';els.saveObs.onclick();assert(els.observed.innerHTML.includes('65 bpm'));
+const saved=JSON.parse(store['physiolab-avatar-v3']);assert.equal(saved.logs.length,1);assert.equal(saved.observations.length,1);assert.equal(saved.custom.length,1);console.log('PASS: initial rendering, view modes, log, custom compound, recent map, observation storage');
+
+
+(async ()=>{
+  els.statusFilter.value='mapped';els.statusFilter.onchange();assert.equal(els.count.textContent,'47 of 139 compounds');
+  els.statusFilter.value='pending';els.statusFilter.onchange();assert.equal(els.count.textContent,'92 of 139 compounds');
+  els.catalogReset.onclick();
+  els.search.value='quercetin';els.search.oninput();assert.equal(els.count.textContent,'1 of 139 compounds');
+  els.catalogReset.onclick();
+  vm.runInContext('select("quercetin"); renderAvatar();',context);
+  assert.equal(els.evidence.textContent,'Pending review');
+  assert.equal(vm.runInContext('current().organs.length',context),0);
+  els.registryBtn.onclick();assert(els.registrySummary.textContent.includes('47 mapped'));
+  els.registryFile.files=[{text:async()=>JSON.stringify({schema_version:3,records:[{id:"new_test",name:"New external candidate",category:"Test",organs:["brain"],review_status:"mapped_reference",action:"User supplied"},{id:"creatine",name:"Creatine monohydrate"}]})}];
+  await els.registryFile.onchange();
+  assert.equal(vm.runInContext('registry().length',context),140);
+  assert.equal(vm.runInContext('registry().find(x=>x.name==="New external candidate").organs.length',context),0);
+  assert.equal(vm.runInContext('registry().find(x=>x.name==="New external candidate").custom',context),true);
+  const v2={version:2,profile:{name:"Test",age:"",weight:"",height:"",sex:""},custom:[],logs:[{compound:"creatine",at:Date.now()-100000,amount:1,unit:"g",note:"Test"}],observations:[]};
+  els.importFile.files=[{text:async()=>JSON.stringify(v2)}];await els.importFile.onchange();assert.equal(vm.runInContext('state.version',context),3);assert.equal(vm.runInContext('state.logs.length',context),1);
+  console.log("PASS: filters, search, pending tissue mapping blocked, registry import dedupe + quarantine, V2 backup migration");
+})().catch(e=>{console.error(e);process.exitCode=1});
+
+

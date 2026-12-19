@@ -1,0 +1,13 @@
+node_modules/
+.env
+.env.*
+!.env.example
+*.log
+*.local.json
+*avatar_backup*.json
+*personal*backup*.json
+private/
+personal-data/
+exports/
+.DS_Store
+Thumbs.db

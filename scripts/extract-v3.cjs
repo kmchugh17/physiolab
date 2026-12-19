@@ -1,0 +1,10 @@
+const fs=require("node:fs"),path=require("node:path"),assert=require("node:assert/strict");
+const root=path.resolve(__dirname,".."),h=fs.readFileSync(path.join(root,"prototypes","v3.html"),"utf8");
+const style=h.match(/<style>([\s\S]*?)<\/style>/);
+const script=h.match(/<script>([\s\S]*?)<\/script>/);
+assert(style&&script);
+let js=script[1].replace(/const registryPayload=[\s\S]*?;\r?\nconst base=registryPayload.records;/,"const base=registryPayload.records;");
+assert(!js.includes("const registryPayload="));
+fs.writeFileSync(path.join(root,"src","styles.css"),style[1],"utf8");
+fs.writeFileSync(path.join(root,"src","app.js"),js,"utf8");
+fs.writeFileSync(path.join(root,"index.html"),h.replace(style[0],'<link rel="stylesheet" href="src/styles.css">').replace(script[0],'<script src="src/registry.js"></script>\n<script src="src/app.js"></script>'),"utf8");

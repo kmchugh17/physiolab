@@ -22,4 +22,3 @@ Run `npm test` (Node.js required, no packages to install).
 ## Privacy and scientific limitations
 
 Personal intake logs and observations live in browser storage; neither data nor backups should be committed. The application does not infer safety, diagnose conditions, recommend dosage, or predict individual physiological state. Tissue mappings are educational references, not measured response or simultaneous effects. Pending entries are log-only. Population PK observations are distinct from individually validated models; none is currently enabled.
-
