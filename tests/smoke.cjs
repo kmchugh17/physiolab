@@ -1,5 +1,5 @@
 const fs=require('fs'),vm=require('vm'),assert=require('assert');
-const path=require('path'),root=path.resolve(__dirname,'..'); const html=fs.readFileSync(path.join(root,'index.html'),'utf8'),js=['registry.js','avatar-mesh.js','reference-pk.js','app.js'].map(f=>fs.readFileSync(path.join(root,'src',f),'utf8')).join('\n');
+const path=require('path'),root=path.resolve(__dirname,'..'); const html=fs.readFileSync(path.join(root,'index.html'),'utf8'),js=['registry.js','avatar-mesh.js','reference-pk.js','observation-history.js','app.js'].map(f=>fs.readFileSync(path.join(root,'src',f),'utf8')).join('\n');
 const els={}; const styles={addColorStop(){}}; const ctx=new Proxy({}, {get(o,k){return o[k]||(k==='createRadialGradient'?()=>styles:()=>{})},set(o,k,v){o[k]=v;return true}});
 function el(id){if(!els[id]){if(!html.includes('id="'+id+'"'))throw Error('Missing element: '+id);els[id]={id,value:'',innerHTML:'',textContent:'',hidden:false,classList:{toggle(){},add(){},remove(){}},getBoundingClientRect:()=>({width:600,height:610,left:0,top:0}),getContext:()=>ctx,showModal(){},close(){},setPointerCapture(){}}}return els[id]}
 for(const m of html.matchAll(/id="([^"]+)"/g))el(m[1]); let store={},frame;let context={document:{getElementById:el,querySelectorAll:()=>[],createElement:()=>({click(){}})},localStorage:{getItem:k=>store[k],setItem:(k,v)=>store[k]=v},performance:{now:()=>100},requestAnimationFrame:f=>frame=f,devicePixelRatio:1,Date,Math,Number,JSON,Intl,Map,Set,Array,Object,String,console,setTimeout:()=>1,clearTimeout(){},confirm:()=>true,Blob,URL}; vm.createContext(context);vm.runInContext(js,context);
@@ -11,7 +11,7 @@ els.amount.value='100';els.unit.value='mg';els.at.value=vm.runInContext("isoLoca
 els.logCompound.value='caffeine';els.record.onclick();assert.equal(els.exposureCount.textContent,1);
 els.customName.value='Test custom';els.customCategory.value='Example';els.saveCompound.onclick();assert.equal(els.count.textContent,'139 of 139 compounds');
 els.stackMap.onclick();vm.runInContext('renderAvatar()',context);
-els.obsValue.value='65 bpm';els.obsType.value='Resting heart rate';els.obsAt.value=els.at.value;els.obsSource.value='manual';els.saveObs.onclick();assert(els.observed.innerHTML.includes('65 bpm'));
+els.obsValue.value='65 bpm';els.obsType.value='Resting heart rate';els.obsAt.value=els.at.value;els.obsSource.value='manual';els.saveObs.onclick();assert(els.observed.innerHTML.includes('65 bpm'));assert(els.historyRows.innerHTML.includes('65 bpm'));assert.equal(els.historyChart.hidden,false);assert(els.historyPlot.innerHTML.includes('history-point'));assert(els.historyIntakes.innerHTML.includes('Caffeine'));
 const saved=JSON.parse(store['physiolab-avatar-v3']);assert.equal(saved.logs.length,1);assert.equal(saved.observations.length,1);assert.equal(saved.custom.length,1);console.log('PASS: initial rendering, view modes, log, custom compound, recent map, observation storage');
 
 

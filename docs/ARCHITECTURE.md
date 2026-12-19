@@ -1,6 +1,6 @@
 # Architecture
 
-Current V4: static, local-first browser application, no external dependencies.
+Current V4.1: static, local-first browser application, no external dependencies.
 
 - **Registry:** JSON canonical dataset; generated JS supports offline file-mode operation.
 - **Intake/observation ledger:** timestamped user-entered events persisted to localStorage; JSON export/import. The V3 storage format is preserved for compatibility.
@@ -11,3 +11,5 @@ Current V4: static, local-first browser application, no external dependencies.
 - **Scientific boundary:** no validated personal PK/PD or interaction model is enabled.
 
 Future steps should use licensed, segmented medical models with documented provenance, validate rendering and user interpretation, and introduce separately validated pharmacokinetic models when suitable human data exist.
+
+- **Observation history:** raw timestamped entries, numeric scatter points grouped by explicit type, unit and source, with separately marked intake events. Same window and historical cutoff as the avatar clock. No interpolation or causal inference; nonnumeric or unrecognized units remain in the table. Personal records remain local.

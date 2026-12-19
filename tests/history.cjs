@@ -1,0 +1,17 @@
+const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict'),path=require('node:path');
+const ctx=vm.createContext({});
+vm.runInContext(fs.readFileSync(path.join(__dirname,'../src/observation-history.js'),'utf8'),ctx);
+const run=s=>vm.runInContext(s,ctx);
+run(`var rows=[{type:'Resting heart rate',value:'70 bpm',source:'watch',at:100},{type:'Resting heart rate',value:'65 bpm',source:'watch',at:200},{type:'Resting heart rate',value:'66 bpm',source:'manual',at:200},{type:'Body weight',value:'80 kg',source:'scale',at:300},{type:'Body weight',value:'180 lb',source:'scale',at:300},{type:'Blood pressure',value:'120/80 mmHg',at:200},{type:'Symptom / note',value:'feeling fine',at:200},{type:'HRV',value:'80',at:200},{type:'Resting heart rate',value:'65 bpm',source:'watch',at:400}]`);
+assert.equal(run('ObservationHistory.windowRows(rows,100,300).length'),8);
+assert.equal(run('ObservationHistory.windowRows(rows,200,300).length'),7);
+assert.equal(run('ObservationHistory.groups(ObservationHistory.windowRows(rows,100,300)).length'),4);
+assert.equal(run('ObservationHistory.groups(rows).find(g=>g.label.includes("bpm � watch")).points.length'),3);
+assert.equal(run('ObservationHistory.parse(rows[5])'),null);
+assert.equal(run('ObservationHistory.parse(rows[7])'),null);
+assert.equal(run('ObservationHistory.parse({type:"Glucose",value:"4.5 mmol/L",at:200}).value'),4.5);
+assert.equal(run('ObservationHistory.parse({type:"HRV",value:"80 ms approximate",at:200})'),null);
+assert.equal(run('ObservationHistory.bounds([{value:70},{value:70}]).max>70'),true);
+assert.equal(run('ObservationHistory.bounds([{value:0}]).max>0'),true);
+assert.equal(run('ObservationHistory.bounds([])'),null);
+console.log('PASS: explicit measurement units, separate sources, time cutoff, nonnumeric exclusion and chart bounds');
