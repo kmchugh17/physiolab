@@ -8,6 +8,7 @@
 | V4A | Procedural 3D mesh, tissue camera focus and visual layers | Implemented prototype |
 | V4B | Reference-only caffeine half-life illustration and applicability limits | Implemented prototype |
 | V4.1 | Observed measurement history with independent intake markers | Implemented prototype |
+| V4.2 | Focused avatar, compound, intake and measurement workspaces | Implemented prototype |
 | V5 | Independently validated compound-specific PK/PD models | Proposed |
 | V6 | Evidence-backed interaction modelling and network pathways | Proposed |
 | V7 | Consent-based wearable/lab import with provenance | Proposed |

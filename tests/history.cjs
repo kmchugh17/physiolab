@@ -6,7 +6,7 @@ run(`var rows=[{type:'Resting heart rate',value:'70 bpm',source:'watch',at:100},
 assert.equal(run('ObservationHistory.windowRows(rows,100,300).length'),8);
 assert.equal(run('ObservationHistory.windowRows(rows,200,300).length'),7);
 assert.equal(run('ObservationHistory.groups(ObservationHistory.windowRows(rows,100,300)).length'),4);
-assert.equal(run('ObservationHistory.groups(rows).find(g=>g.label.includes("bpm � watch")).points.length'),3);
+assert.equal(run('ObservationHistory.groups(rows).find(g=>g.label.includes("bpm · watch")).points.length'),3);
 assert.equal(run('ObservationHistory.parse(rows[5])'),null);
 assert.equal(run('ObservationHistory.parse(rows[7])'),null);
 assert.equal(run('ObservationHistory.parse({type:"Glucose",value:"4.5 mmol/L",at:200}).value'),4.5);

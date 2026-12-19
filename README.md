@@ -1,6 +1,6 @@
 # PhysioLab Avatar
 
-An experimental educational application for exploring compound-related biological pathways, recording personal intake history, and inspecting a schematic physiological avatar. V4.1 is a static browser app without dependencies or external services.
+An experimental educational application for exploring compound-related biological pathways, recording personal intake history, and inspecting a schematic physiological avatar. V4.2 is a static browser app without dependencies or external services.
 
 ## Run
 

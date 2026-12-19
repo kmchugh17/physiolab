@@ -14,7 +14,7 @@ const ObservationHistory=(()=>{
   function windowRows(rows,start,asof){return rows.filter(o=>Number.isFinite(o.at)&&o.at>=start&&o.at<=asof).slice().sort((a,b)=>b.at-a.at);}
   function groups(rows){
     const map=new Map();
-    for(const row of rows){const point=parse(row);if(!point)continue;const group=map.get(point.key)||{key:point.key,label:point.type+" � "+point.unit+" � "+(point.source||"source unspecified"),unit:point.unit,points:[]};group.points.push(point);map.set(point.key,group);}
+    for(const row of rows){const point=parse(row);if(!point)continue;const group=map.get(point.key)||{key:point.key,label:point.type+" · "+point.unit+" · "+(point.source||"source unspecified"),unit:point.unit,points:[]};group.points.push(point);map.set(point.key,group);}
     return [...map.values()].sort((a,b)=>a.label.localeCompare(b.label));
   }
   function bounds(points){
