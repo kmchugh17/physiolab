@@ -6,14 +6,14 @@
  <a class="brand" href="#" id="brandHome" aria-label="PhysioLab home"><span class="logo">✳</span><span><b>PhysioLab</b><small>Personal physiology</small></span></a>
  <nav class="workspace-nav" aria-label="Workspace">
   <button id="navAvatar" class="on" aria-current="page">Avatar</button>
-  <button id="navCompounds">Compounds</button>
+  <button id="navCompounds">Compounds</button><button id="navSimulator">Simulator</button>
   <button id="navIntakes">Intake log</button>
   <button id="navMeasurements">Measurements</button>
  </nav>
  <div class="app-actions"><button id="demoToggle">Use my log</button><details id="dataMenu" class="data-menu"><summary>Data &amp; profile</summary><div class="menu-pop"><button id="profileBtn">Profile</button><button id="exportBtn">Export backup</button><button id="importBtn">Import backup</button><button id="registryBtn">Scientific registry</button></div></details></div>
 </header>
 <main class="workspace-main">
- <div class="workspace-status"><span class="mode"><span class="dot"></span><span id="modeLabel">Example timeline</span></span><span class="subtle">Local data · V4.2</span></div>
+ <div class="workspace-status"><span class="mode"><span class="dot"></span><span id="modeLabel">Example timeline</span></span><span class="subtle">Local data · V5.0</span></div>
  <section id="pageAvatar" class="workspace-page">
   <div class="page-heading"><div><h1 id="avatarTitle">Your physiological avatar</h1><p>Inspect anatomy and the biological relevance of a selected compound.</p></div><button class="primary" id="quickIntake">+ Log intake</button></div>
   <div class="avatar-layout">
@@ -21,7 +21,7 @@
   <aside class="avatar-context">
    <section class="panel context-card"><div class="section-head"><h2>Current focus</h2><span id="focusEvidence" class="pill">Reference mapping</span></div>
     <label for="avatarCompound">Compound</label><select id="avatarCompound"></select>
-    <p id="avatarSummary" class="focus-summary"></p><button id="openCompound" class="context-action">Explore mechanism →</button>
+    <p id="avatarSummary" class="focus-summary"></p><button id="openSimulator" class="context-action">Compare creatine protocols</button><button id="openCompound" class="context-action">Explore mechanism →</button>
     <details class="tissue-detail"><summary>Inspect tissue</summary><div class="organList" id="organs" style="margin-top:9px"></div><p id="organDetail" class="desc"></p></details>
    </section>
    <section class="panel context-card"><div class="section-head"><h2>Activity &amp; readings</h2><button id="observeBtn">+ Record</button></div><div class="snapshot"><div class="tile"><b id="exposureCount">0</b><small>Intakes · previous 24h</small></div><div class="tile"><b id="uniqueCount">0</b><small>Distinct compounds · 7d</small></div></div><div id="recentMap" class="tagrow" style="margin:8px 0 12px"></div>
@@ -39,7 +39,34 @@
    </div>
   </div>
  </section>
- <section id="pageIntakes" class="workspace-page" hidden>
+ <section id="pageSimulator" class="workspace-page" hidden>
+ <div class="page-heading"><div><h1>Compound simulator</h1><p>Compare hypothetical exposures and tissue responses against human study data.</p></div><button id="simAvatar">View creatine on avatar</button></div>
+ <div class="sim-banner"><b>Creatine monohydrate</b><span class="pill">Educational scenario · not personalized</span><span>Only creatine has this reference module. No protocol is a recommendation.</span></div>
+ <div class="sim-layout">
+  <aside class="panel sim-controls"><h2>Scenario settings</h2>
+   <div class="field"><label for="simMode">Protocols to compare</label><select id="simMode"><option value="daily">3, 5, 10, 20 g/day</option><option value="study">Loading, maintenance &amp; stopping (study)</option></select></div>
+   <div class="field"><label for="simHorizon">Time window</label><select id="simHorizon"><option value="7">7 days</option><option value="28" selected>28 days</option><option value="42">42 days</option><option value="90">90 days</option><option value="365">365 days</option></select></div>
+   <div class="field"><label for="simMetric">Show</label><select id="simMetric"><option value="tissue">Muscle accumulation</option><option value="intake">Cumulative intake</option></select></div>
+   <details class="sim-assumptions"><summary>Model assumptions</summary><div class="field" id="simCeilingField"><label for="simCeiling">Hypothetical common ceiling</label><select id="simCeiling"><option value="22">+22% relative to baseline</option><option value="25" selected>+25% relative to baseline</option><option value="30">+30% relative to baseline</option></select></div><p class="desc">The ceiling is an arbitrary sensitivity assumption, not a measured physiological saturation limit. Dose interpolation is not validated. For long periods the tissue curve stops; intake arithmetic continues.</p></details>
+   <div class="rule"></div><h3>Mechanism</h3><p class="desc">Skeletal muscle creatine and phosphocreatine support short-term ATP regeneration. Total creatine does not directly measure strength, recovery or ATP production.</p>
+   <p class="desc">Brain accumulation, plasma concentrations, clearance, safety and individual response are not modelled.</p>
+  </aside>
+  <section class="panel sim-results"><div class="section-head"><div><h2 id="simChartTitle">Muscle total creatine change</h2><p class="desc" id="simChartNote"></p></div><span class="sim-day" id="simDayLabel">Day 6</span></div>
+   <div class="sim-chart-wrap"><canvas id="simChart" aria-label="Comparison of hypothetical creatine protocols and published group means"></canvas></div>
+   <div id="simLegend" class="sim-legend"></div>
+   <label for="simDay">Inspect time</label><input type="range" id="simDay" min="0" max="28" value="6" step="1"><div class="times"><span>Start</span><span id="simRangeEnd">28 days</span></div>
+   <div class="tablewrap sim-table"><table><thead><tr><th>Protocol</th><th>Scheduled intake</th><th>Illustrative change</th><th>Study mean change</th><th>Evidence</th></tr></thead><tbody id="simRows"></tbody></table></div>
+   <div class="sim-feedback"><h3>What the comparison means</h3><p id="simFeedback"></p></div>
+  </section>
+ </div>
+ <details class="panel sim-evidence"><summary>Study evidence and model limitations</summary>
+  <p><b>Human muscle biopsy data:</b> Hultman et al., 1996, 31 healthy men across four experiments. This reference uses the three biopsy cohorts (6, 9 and 9 individuals), reported total creatine per kg dry muscle. Table 1 total creatine calculated as free creatine plus phosphocreatine; Table 2 uses reported totals. The 20g/day anchor pools the two loading cohorts by sample size. Days indicate completed days of supplementation; biopsy days 7/21/35 map to 6/20/34. <a href="https://pubmed.ncbi.nlm.nih.gov/8828669/" target="_blank" rel="noopener">Study abstract</a> · <a href="https://doi.org/10.1152/jappl.1996.81.1.232" target="_blank" rel="noopener">Full study</a>.</p>
+  <p>Study doses were creatine monohydrate. The 20g/day loading group used divided doses for six days, not one 20g serving or chronic intake. The 3g/day cohort was observed for 28 days. The 5g and 10g/day scenarios are only mathematical interpolations of the model rate within the dose range; they are not independent trial measurements. No tissue estimate after 28 days for the daily lower-dose scenarios, after 6 days for continuous 20g/day, or after 34 days for the study follow-up. Those cutoffs are evidence limits, not safety thresholds.</p>
+  <p>The daily curves assume exponential approach to a selectable common ceiling. Rate constants reproduce the 3g/day final and pooled 20g/day loading anchors; rates at 5 and 10g/day are interpolated on a logarithmic dose scale. The curves are not validated, and the day-14 study dot is not fitted. The maintenance and cessation curves use linear interpolation of group means. No personalized parameter, mass balance, dosing guidance, confidence interval, or medical risk estimate is computed.</p>
+  <p><b>Further context:</b> <a href="https://doi.org/10.1016/j.aehs.2024.05.002" target="_blank" rel="noopener">2024 review of tissue-specific dosing evidence</a> · <a href="https://ods.od.nih.gov/factsheets/ExerciseAndAthleticPerformance-HealthProfessional/" target="_blank" rel="noopener">NIH ODS safety and research context</a>. Brain outcomes remain uncertain and must be independently investigated.</p>
+ </details>
+</section>
+<section id="pageIntakes" class="workspace-page" hidden>
   <div class="page-heading"><div><h1>Intake log</h1><p>Record what you actually consumed and when.</p></div></div>
   <div class="intake-layout"><section class="panel intake-form"><h2>Record intake</h2><div class="field"><label for="logCompound">Compound</label><select id="logCompound"></select></div><div class="formgrid"><div class="field"><label for="amount">Amount taken</label><input id="amount" type="number" step="any" min="0" placeholder="Actual amount"></div><div class="field"><label for="unit">Unit</label><select id="unit"><option>mg</option><option>g</option><option>mcg</option><option>IU</option><option>mL</option><option>serving</option></select></div><div class="field wide"><label for="at">Date and time</label><input id="at" type="datetime-local"></div><div class="field wide"><label for="note">Notes (optional)</label><input id="note" placeholder="Brand, meal, context"></div></div><button id="record" class="primary" style="width:100%;margin-top:12px">Save intake</button><p class="subtle">Record only what you actually took. Amounts are not assessed for safety.</p></section><section class="panel log-panel"><div class="section-head"><h2 id="logTitle">Example intake history</h2><small id="logCount"></small></div><div class="tablewrap"><table><thead><tr><th>Recorded time</th><th>Compound</th><th>Amount</th><th>Context</th><th></th></tr></thead><tbody id="logs"></tbody></table></div></section></div>
  </section>
@@ -59,5 +86,5 @@
 <dialog id="observationDialog" class="dialog"><h2>Record an observation</h2><p>Enter a measured value or your own subjective observation.</p><div class="field"><label>Observation type</label><select id="obsType"><option>Resting heart rate</option><option>Blood pressure</option><option>Sleep duration</option><option>Body weight</option><option>Glucose</option><option>HRV</option><option>Energy (self-reported)</option><option>Symptom / note</option><option>Laboratory result</option></select></div><div class="field"><label>Value including units / test name</label><input id="obsValue" placeholder="Actual reading or observation"></div><div class="field"><label>Date and time</label><input id="obsAt" type="datetime-local"></div><div class="field"><label>Source / context</label><input id="obsSource" placeholder="Wearable, lab, manual, etc."></div><div class="row"><button data-close="observationDialog">Cancel</button><button class="primary" id="saveObs">Save observation</button></div></dialog>
 <dialog id="registryDialog" class="dialog" style="max-width:min(800px,95vw)"><h2>Scientific registry</h2><p id="registrySummary"></p><div class="scope" style="margin:12px 0">Mapped = qualitative reference-backed tissue relationship. Pending = intake logging only. Imported entries stay pending until separately reviewed; they cannot enable physiological visualizations.</div><div class="row"><button id="downloadRegistry">Export complete registry JSON</button><button id="importRegistry">Import catalogue additions</button></div><div id="registryBreakdown" style="margin-top:14px"></div><p class="subtle">Imports merge new IDs/names without overwriting existing reference records. Keep this JSON independent of your personal intake backup.</p><div class="row"><button data-close="registryDialog">Close</button></div></dialog><input type="file" id="registryFile" accept=".json,application/json" hidden><input type="file" id="importFile" accept=".json,application/json" hidden><div class="notice" id="toast" hidden></div>
 <script src="src/registry.js"></script>
-<script src="src/avatar-mesh.js"></script><script src="src/reference-pk.js"></script><script src="src/observation-history.js"></script><script src="src/app.js"></script></body></html>
+<script src="src/avatar-mesh.js"></script><script src="src/reference-pk.js"></script><script src="src/observation-history.js"></script><script src="src/creatine-simulator.js"></script><script src="src/simulator-ui.js"></script><script src="src/app.js"></script></body></html>
 
