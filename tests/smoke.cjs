@@ -1,11 +1,11 @@
 const fs=require('fs'),vm=require('vm'),assert=require('assert');
-const path=require('path'),root=path.resolve(__dirname,'..'); const html=fs.readFileSync(path.join(root,'index.html'),'utf8'),js=fs.readFileSync(path.join(root,'src','registry.js'),'utf8')+'\n'+fs.readFileSync(path.join(root,'src','app.js'),'utf8');
+const path=require('path'),root=path.resolve(__dirname,'..'); const html=fs.readFileSync(path.join(root,'index.html'),'utf8'),js=['registry.js','avatar-mesh.js','reference-pk.js','app.js'].map(f=>fs.readFileSync(path.join(root,'src',f),'utf8')).join('\n');
 const els={}; const styles={addColorStop(){}}; const ctx=new Proxy({}, {get(o,k){return o[k]||(k==='createRadialGradient'?()=>styles:()=>{})},set(o,k,v){o[k]=v;return true}});
 function el(id){if(!els[id]){if(!html.includes('id="'+id+'"'))throw Error('Missing element: '+id);els[id]={id,value:'',innerHTML:'',textContent:'',hidden:false,classList:{toggle(){},add(){},remove(){}},getBoundingClientRect:()=>({width:600,height:610,left:0,top:0}),getContext:()=>ctx,showModal(){},close(){},setPointerCapture(){}}}return els[id]}
 for(const m of html.matchAll(/id="([^"]+)"/g))el(m[1]); let store={},frame;let context={document:{getElementById:el,querySelectorAll:()=>[],createElement:()=>({click(){}})},localStorage:{getItem:k=>store[k],setItem:(k,v)=>store[k]=v},performance:{now:()=>100},requestAnimationFrame:f=>frame=f,devicePixelRatio:1,Date,Math,Number,JSON,Intl,Map,Set,Array,Object,String,console,setTimeout:()=>1,clearTimeout(){},confirm:()=>true,Blob,URL}; vm.createContext(context);vm.runInContext(js,context);
 assert.equal(els.count.textContent,'138 of 138 compounds');assert.equal(els.compoundName.textContent,'Creatine monohydrate');frame(200);
 vm.runInContext('select("caffeine"); renderAvatar(); view="cell"; renderAvatar(); view="shell"; renderAvatar(); view="anatomy";',context);
-assert.equal(els.compoundName.textContent,'Caffeine');
+assert.equal(els.compoundName.textContent,'Caffeine');assert.equal(els.pkContent.hidden,false);assert.equal(els.pkEmpty.hidden,true);els.pkScrub.value='5';els.pkScrub.oninput();assert(els.pkReadout.textContent.includes('50.0%'));els.focusTissue.onclick();assert.equal(vm.runInContext('cameraZoom',context),2.45);els.home.onclick();assert.equal(vm.runInContext('cameraZoom',context),1);
 els.demoToggle.onclick();assert.equal(els.exposureCount.textContent,0);
 els.amount.value='100';els.unit.value='mg';els.at.value=vm.runInContext("isoLocal(Date.now()-3600000)",context);
 els.logCompound.value='caffeine';els.record.onclick();assert.equal(els.exposureCount.textContent,1);
@@ -22,7 +22,7 @@ const saved=JSON.parse(store['physiolab-avatar-v3']);assert.equal(saved.logs.len
   els.search.value='quercetin';els.search.oninput();assert.equal(els.count.textContent,'1 of 139 compounds');
   els.catalogReset.onclick();
   vm.runInContext('select("quercetin"); renderAvatar();',context);
-  assert.equal(els.evidence.textContent,'Pending review');
+  assert.equal(els.evidence.textContent,'Pending review');assert.equal(els.pkContent.hidden,true);assert.equal(els.pkEmpty.hidden,false);
   assert.equal(vm.runInContext('current().organs.length',context),0);
   els.registryBtn.onclick();assert(els.registrySummary.textContent.includes('47 mapped'));
   els.registryFile.files=[{text:async()=>JSON.stringify({schema_version:3,records:[{id:"new_test",name:"New external candidate",category:"Test",organs:["brain"],review_status:"mapped_reference",action:"User supplied"},{id:"creatine",name:"Creatine monohydrate"}]})}];
@@ -34,5 +34,3 @@ const saved=JSON.parse(store['physiolab-avatar-v3']);assert.equal(saved.logs.len
   els.importFile.files=[{text:async()=>JSON.stringify(v2)}];await els.importFile.onchange();assert.equal(vm.runInContext('state.version',context),3);assert.equal(vm.runInContext('state.logs.length',context),1);
   console.log("PASS: filters, search, pending tissue mapping blocked, registry import dedupe + quarantine, V2 backup migration");
 })().catch(e=>{console.error(e);process.exitCode=1});
-
-

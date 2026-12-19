@@ -1,12 +1,13 @@
 # Architecture
 
-Current V3: a static, local-first browser application.
+Current V4: static, local-first browser application, no external dependencies.
 
-- **Registry:** JSON is the canonical data layer; generated JS is used for offline file-mode compatibility.
-- **Intake/observation ledger:** timestamped user-entered events persisted to localStorage; JSON export/import for portability. No server-side storage.
-- **Avatar renderer:** Canvas 2D with schematic projection and selectable tissues; no clinical-grade anatomical model.
-- **Mechanism layer:** reference-based organ associations and qualitative descriptions. Mapping status gates visualization; imported additions are pending.
-- **PK/PD model boundary:** quantitative fields can store literature values with context. No personal concentration or dose-response inference is enabled.
-- **Evidence:** reference type, scope and field-level links. Reviewed registry release required before mapping changes.
+- **Registry:** JSON canonical dataset; generated JS supports offline file-mode operation.
+- **Intake/observation ledger:** timestamped user-entered events persisted to localStorage; JSON export/import. The V3 storage format is preserved for compatibility.
+- **Avatar mesh:** Canvas-based projection of procedural ring surfaces, depth sorting and shaded organ geometry. Anatomy, exterior, reference pathway, cellular and recent-intake views. Camera eases toward selected tissues; rotation is interactive. This is schematic, not patient-specific or medical-grade anatomy.
+- **Mechanism layer:** reference-based organ associations. Imported additions are pending and cannot enable mappings.
+- **Reference PK:** one reviewed example, caffeine. Plots normalized fraction of a hypothetical post-peak level using three published population half-life parameters. The formula is 0.5^(elapsed hours / half-life), with no dose, concentration, intake timestamp, organ response, personal forecast or confidence interval. Oral time-to-peak is separately displayed as a literature range, not treated as exact.
+- **Evidence:** source types, scope and field-level links. Reviewed registry release required for mapping changes.
+- **Scientific boundary:** no validated personal PK/PD or interaction model is enabled.
 
-Future modularization should separate rendering, data, timeline playback, storage, evidence review, and independently validated PK/PD models into modules with tests; retain a static/offline build until real server behaviour is needed.
+Future steps should use licensed, segmented medical models with documented provenance, validate rendering and user interpretation, and introduce separately validated pharmacokinetic models when suitable human data exist.
