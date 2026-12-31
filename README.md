@@ -25,3 +25,7 @@ Run `npm test` (Node.js required, no packages to install).
 Personal intake logs and observations live in browser storage; neither data nor backups should be committed. The application does not infer safety, diagnose conditions, recommend dosage, or predict individual physiological state. Tissue mappings are educational references, not measured response or simultaneous effects. Pending entries are log-only. Population PK observations are distinct from individually validated models; none is currently enabled.
 
 The Simulator workspace offers two allowlisted reference modules: caffeine elimination and hypothetical creatine protocols using biopsy anchors, explicitly unvalidated mathematical scenarios, and a limited held-out study comparison. See docs/CREATINE_REFERENCE.md.
+
+## Agent handoff and independent review
+
+Read [AGENTS.md](AGENTS.md) for project conventions and [AGENT_NOTES.md](AGENT_NOTES.md) for project context, decisions, review templates, verified deployment state, and next steps. Update the handoff after material changes.
