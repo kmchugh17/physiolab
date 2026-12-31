@@ -137,7 +137,7 @@ function drawReference(){
 $("pkScrub").oninput=drawReference;
 if(typeof window!=="undefined")window.addEventListener("resize",()=>{if(workspacePage==="simulator"){if(simulationId==="caffeine")drawReference();else SimulationUI.render()}});
 
-let workspacePage="avatar";
+let workspacePage="daily";
 const workspacePages={daily:["pageDaily","navDaily"],avatar:["pageAvatar","navAvatar"],compounds:["pageCompounds","navCompounds"],simulator:["pageSimulator","navSimulator"],intakes:["pageIntakes","navIntakes"],measurements:["pageMeasurements","navMeasurements"]};
 function showWorkspace(page){
   if(!workspacePages[page])return;
@@ -155,7 +155,7 @@ function showWorkspace(page){
   if(typeof window!=="undefined")window.scrollTo(0,0);
 }
 for(const [page,[,button]] of Object.entries(workspacePages))$(button).onclick=()=>showWorkspace(page);
-$("brandHome").onclick=e=>{e.preventDefault();showWorkspace("avatar")};
+$("brandHome").onclick=e=>{e.preventDefault();showWorkspace("daily")};
 $("avatarCompound").onchange=()=>select($("avatarCompound").value);
 $("openCompound").onclick=()=>showWorkspace("compounds");
 function renderSimulation(){
@@ -175,4 +175,5 @@ $("openMeasurements").onclick=()=>showWorkspace("measurements");
 
 DailyUI.init({get:()=>state,registry,uid,flash,changed:()=>{save();demo=false;live=true;asof=Date.now();render();updateTime()}});
 $("dailyOpenMeasurements").onclick=()=>showWorkspace("measurements");
-render();updateTime();showWorkspace("avatar");requestAnimationFrame(tick);if(!storageOK)flash("Local storage unavailable. Export data before closing.");
+$("dailyHeroAvatar").onclick=()=>showWorkspace("avatar");$("dailyQuickHistory").onclick=()=>showWorkspace("intakes");
+render();updateTime();showWorkspace("daily");requestAnimationFrame(tick);if(!storageOK)flash("Local storage unavailable. Export data before closing.");

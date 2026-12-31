@@ -1,6 +1,8 @@
 const DailyUI=(()=>{
  const $=id=>document.getElementById(id),D=DailyLedger;
- let api,activeId='',draft=[],scanUrl='';
+ let api,activeId='',draft=[],scanUrl='',section='compounds';
+ const sections={compounds:['dailyTabCompounds','dailyCompoundsPanel'],nutrition:['dailyTabNutrition','dailyNutritionPanel'],recovery:['dailyTabRecovery','dailyRecoveryPanel']};
+ function openSection(key){if(!Object.hasOwn(sections,key))return;section=key;for(const [name,[tab,panel]] of Object.entries(sections)){const on=name===key;$(panel).hidden=!on;$(tab).classList.toggle('on',on);$(tab).setAttribute('aria-pressed',String(on));}}
  const f=v=>Number.isFinite(v)?v.toLocaleString(undefined,{maximumFractionDigits:1}):'-';
  const h=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  const names={kcal:'Energy',protein:'Protein',carbs:'Carbohydrate',fat:'Fat'};
@@ -16,7 +18,7 @@ const DailyUI=(()=>{
   $('dailyCards').innerHTML=d.pins.map(id=>{
    const name=records.find(r=>r.id===id)?.name||id,q=D.compound(s.logs,id,date),percent=q.dvPercent;
    const amount=Object.entries(q.totals).map(([u,n])=>f(n)+' '+h(u)).join(' + ')||'No entry';
-   const ref=q.dv?(percent===null?'DV reference: '+f(q.dv.amount)+' '+q.dv.unit:f(percent)+'% of label DV'):'No label DV';
+   const ref=q.dv?(percent===null?'DV reference: '+f(q.dv.amount)+' '+q.dv.unit:f(percent)+'% of label DV (logged)'):'No label DV';
    return '<article class="punch-card '+(q.count?'punched':'')+'"><button class="punch-action" data-punch="'+h(id)+'"><span class="punch-circle">'+(q.count?'&#10003;':'+')+'</span><b>'+h(name)+'</b><span class="punch-amount">'+amount+'</span><small>'+ref+'</small>'+(q.dv?'<span class="punch-track"><i style="width:'+Math.min(100,percent??0)+'%"></i></span>':'')+'<small>'+(q.unconverted?'Some units cannot be compared':q.count?q.count+' recorded entr'+(q.count===1?'y':'ies'):'Tap to log')+'</small></button><button data-unpin="'+h(id)+'" class="punch-unpin" aria-label="Remove '+h(name)+' from tracker">Remove</button></article>';
   }).join('')||'<p class="desc">Add a compound to your personal tracker.</p>';
   document.querySelectorAll('[data-punch]').forEach(b=>b.onclick=()=>openPunch(b.dataset.punch));
@@ -24,6 +26,10 @@ const DailyUI=(()=>{
   const observations=s.observations.filter(o=>D.dateKey(o.at)===date&&(o.type==='Journal' || o.type==='Sleep duration'));
   $('dailyJournalHistory').innerHTML=observations.map(o=>'<div class="food-row"><span><b>'+h(o.type)+'</b><small>'+h(o.value)+'</small></span></div>').join('')||'<p class="desc">No journal or sleep entries on this date.</p>';
   const total=D.totals(d.meals,date);
+  const intakeCount=s.logs.filter(e=>D.dateKey(e.at)===date).length;
+  $('dailyCompoundCount').textContent=intakeCount?intakeCount+' intake entr'+(intakeCount===1?'y':'ies'):'No entries recorded';
+  $('dailyNutritionCount').textContent=total.count?total.count+' food entr'+(total.count===1?'y':'ies'):'No foods recorded';
+  $('dailyRecoveryCount').textContent=observations.length?observations.length+' journal / sleep entr'+(observations.length===1?'y':'ies'):'No notes recorded';
   $('dailyMacros').innerHTML=D.keys.map(k=>{const ref=d.refs[k];return '<div class="macro-tile"><small>'+names[k]+'</small><b>'+f(total[k])+' <span>'+(k==='kcal'?'kcal':'g')+'</span></b><small>'+(ref?'Logged / personal reference: '+f(ref)+' '+(k==='kcal'?'kcal':'g'):'Logged total only')+'</small>'+(ref?'<div class="punch-track"><i style="width:'+Math.min(100,100*total[k]/ref)+'%"></i></div>':'')+'</div>'}).join('');
   $('dailyFoodCount').textContent=d.foods.length+' saved food'+(d.foods.length===1?'':'s');
   const oldFood=$('dailyFoodSelect').value;
@@ -40,7 +46,7 @@ const DailyUI=(()=>{
  }
  function readNum(id){const v=$(id).value.trim();return v===''?null:Number(v)}
  function init(callbacks){
-  api=callbacks;$('dailyDate').value=D.dateKey(Date.now());$('dailyConfirmMeal').disabled=true;
+  api=callbacks;for(const [k,[id]] of Object.entries(sections))$(id).onclick=()=>openSection(k);$('dailyDate').value=D.dateKey(Date.now());$('dailyConfirmMeal').disabled=true;
   $('dailySaveJournal').onclick=()=>{const sleep=readNum('dailySleep'),note=$('dailyJournal').value.trim(),at=dayTime();if(!Number.isFinite(at)||at>Date.now()+60000||sleep!==null&&(!Number.isFinite(sleep)||sleep<0||sleep>24)||(!note&&sleep===null)){api.flash('Enter a journal note or sleep duration between 0 and 24 hours.');return}
    if(sleep!==null)api.get().observations.push({id:api.uid(),type:'Sleep duration',value:sleep+' h',source:'Self-reported daily journal',at});
    if(note)api.get().observations.push({id:api.uid(),type:'Journal',value:note.slice(0,2000),source:'Self-reported subjective note',at});
@@ -70,6 +76,6 @@ const DailyUI=(()=>{
   $('dailyConfirmMeal').onclick=()=>{const at=dayTime();if(!draft.length||!Number.isFinite(at)||at>Date.now()+60000)return;const rows=draft.map(m=>D.meal(m.food,m.grams,at,api.uid()));if(rows.some(m=>!m))return;data().meals.push(...rows);draft=[];$('dailyMealText').value='';$('dailyDraft').textContent='';$('dailyConfirmMeal').disabled=true;commit();api.flash('Confirmed meal entries recorded.')};
   $('dailySaveRefs').onclick=()=>{const refs={};for(const k of D.keys){const v=readNum('ref'+k);if(v!==null){if(!Number.isFinite(v)||v<=0){api.flash('Use positive reference values or leave blank.');return}refs[k]=v}}data().refs=refs;commit();api.flash('Personal reference values saved; not assessed as optimal.')};
  }
- function show(){for(const k of D.keys)$('ref'+k).value=data().refs[k]??'';render()}
- return {init,show,render,openPunch};
+ function show(){for(const k of D.keys)$('ref'+k).value=data().refs[k]??'';openSection(section);render()}
+ return {init,show,render,openPunch,openSection};
 })();

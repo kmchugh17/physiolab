@@ -1,6 +1,6 @@
 # Architecture
 
-Current V5.3: static, local-first browser application, no external dependencies.
+Current V5.4: static, local-first browser application, no external dependencies.
 
 - **Registry:** JSON canonical dataset; generated JS supports offline file-mode operation.
 - **Intake/observation ledger:** timestamped user-entered events persisted to localStorage; JSON export/import. The V3 storage format is preserved for compatibility.
@@ -21,3 +21,4 @@ Future steps should use licensed, segmented medical models with documented prove
 - **Model adapter metadata:** each reviewed entry identifies its adapter, outcome metric, unit, time unit and validation status. The interface dispatches to a registered adapter; domain-specific math and evidence remain separate.
 - **Daily check-in:** local-only V3-compatible optional daily object; pins, saved label foods, immutable nutrition snapshots per weighed entry, optional user-set macro references. Supplements share the actual intake ledger. Partial food-label DV comparisons are not individual targets. Sleep and notes use the observation ledger. Image preview and supported browser barcode detection are local; no automatic nutrition inference from photos. Typed meals require exact saved foods and weights, then confirmation.
 - **Evidence tiers:** primary human research and authoritative regulatory references support quantitative reference data; reviews contextualize evidence; named expert commentary or podcast perspectives may guide research questions but do not set dose recommendations or model parameters. Self-reported journal and wearable observations remain separate from reference mechanisms and validation evidence.
+- **V5.4 interface:** Today is the entry workspace with three explicitly selectable logging areas (Compounds, Nutrition, Recovery). Daily counters are factual entry counts, not performance or physiology scores. Original martial-arts-style character illustration is decorative and separate from schematic anatomy. A warm action accent complements teal data/reference cues; all storage, calculations and scientific limits remain unchanged.
