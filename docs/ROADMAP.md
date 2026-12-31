@@ -12,7 +12,8 @@
 | V5.0 | Creatine reference scenario comparison and published biopsy anchors | Implemented educational prototype |
 | V5.1 | Held-out creatine evidence comparison and residual reporting | Implemented educational prototype |
 | V5.2 | Unified reference simulator, reviewed model catalog and navigation cleanup | Implemented educational prototype |
-| V5.3 | Independent review and validation of compound-specific models | Proposed |
+| V5.3 | Daily punchcard, personal food label library, weighed macros and journal | Implemented educational prototype |
+| V5.4 | Reusable model adapters and independent scientific review | Proposed |
 | V6 | Evidence-backed interaction modelling and network pathways | Proposed |
 | V7 | Consent-based wearable/lab import with provenance | Proposed |
 | V8 | Longitudinal personal physiological digital twin; validate before individual claims | Long-term |

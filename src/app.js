@@ -5,12 +5,13 @@ const ODS="https://ods.od.nih.gov/factsheets/", sport=ODS+"ExerciseAndAthleticPe
 const organNames={brain:"Brain / nerves",heart:"Heart / circulation",lungs:"Lungs",liver:"Liver",gut:"Digestive tract",kidney:"Kidneys",muscle:"Skeletal muscle",bone:"Skeleton",blood:"Blood",cell:"Cells / tissues"};
 const make=(id,name,category,organs,role,action,source,color="#64e6cf")=>({id,name,category,organs,role,action,source,color,custom:false});
 const base=registryPayload.records;
-const empty=()=>({version:3,profile:{name:"",age:"",weight:"",height:"",sex:""},custom:[],logs:[],observations:[]});
+const empty=()=>({version:3,daily:DailyLedger.normalize(null,new Set(base.map(r=>r.id))),profile:{name:"",age:"",weight:"",height:"",sex:""},custom:[],logs:[],observations:[]});
 let storageOK=true,state=empty();try{const raw=localStorage.getItem("physiolab-avatar-v3")||localStorage.getItem("physiolab-avatar-v2");if(raw){const p=JSON.parse(raw);if([2,3].includes(p.version))state={...p,version:3}}}catch(e){storageOK=false}
+state.daily=DailyLedger.normalize(state.daily,new Set([...base,...(state.custom||[])].map(r=>r.id)));
 function save(){try{localStorage.setItem("physiolab-avatar-v3",JSON.stringify(state))}catch(e){storageOK=false;flash("Browser storage unavailable. Export before closing.")}}
 const now=Date.now(),hr=3600000,day=24*hr,uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
 const sample=[{id:"demo1",compound:"creatine",at:now-2*hr,amount:null,unit:"",note:"Example intake"},{id:"demo2",compound:"caffeine",at:now-5*hr,amount:null,unit:"",note:"Example intake"},{id:"demo3",compound:"vitd",at:now-26*hr,amount:null,unit:"",note:"Example intake"},{id:"demo4",compound:"magnesium",at:now-39*hr,amount:null,unit:"",note:"Example intake"}];
-let stack=false,recentMapped=[];let demo=state.logs.length===0&&state.observations.length===0,selected="creatine",organ="muscle",view="anatomy",range=7*day,asof=now,live=true,playing=false,stage=2,angle=-.13,zoom=1,auto=false;
+let stack=false,recentMapped=[];let demo=state.logs.length===0&&state.observations.length===0&&state.daily.meals.length===0,selected="creatine",organ="muscle",view="anatomy",range=7*day,asof=now,live=true,playing=false,stage=2,angle=-.13,zoom=1,auto=false;
 const registry=()=>[...base,...state.custom];
 const byId=id=>registry().find(x=>x.id===id)||{id,name:"Unknown record",category:"Unrecognized",organs:[],role:"No mapped mechanism",action:"Import a matching compound definition.",custom:true,color:"#8c9ead"};
 const current=()=>byId(selected),logs=()=>demo?sample:state.logs; const mapped=k=>stack?recentMapped.some(c=>c.organs.includes(k)):current().organs.includes(k); const mapColor=k=>stack?(recentMapped.find(c=>c.organs.includes(k))?.color||"#64e6cf"):current().color;
@@ -57,7 +58,7 @@ $("search").oninput=renderCatalog;$("categoryFilter").onchange=renderCatalog;$("
 $("live").onclick=()=>{live=true;playing=false;updateTime()};$("scrub").oninput=()=>{live=false;playing=false;asof=Date.now()-range+range*+$("scrub").value/1000;updateTime()};$("window").onclick=()=>{range=range===day?7*day:day;asof=Date.now();updateTime()};$("play").onclick=()=>{if(playing){playing=false}else{if(live||asof>=Date.now()-1000)asof=Date.now()-range;live=false;playing=true}updateTime()};$("profileBtn").onclick=()=>{const p=state.profile;["Name","Age","Weight","Height","Sex"].forEach(k=>$("profile"+k).value=p[k.toLowerCase()]||"");$("profileDialog").showModal()};$("saveProfile").onclick=()=>{["Name","Age","Weight","Height","Sex"].forEach(k=>state.profile[k.toLowerCase()]=$("profile"+k).value.trim());save();$("profileDialog").close();render();flash("Profile saved")};document.querySelectorAll("[data-close]").forEach(b=>b.onclick=()=>$(b.dataset.close).close());$("addCompound").onclick=()=>{$("compoundDialog").showModal()};$("saveCompound").onclick=()=>{let n=$("customName").value.trim();if(!n){flash("Enter a compound name");return}if(registry().some(x=>x.name.toLowerCase()===n.toLowerCase())){flash("This compound is already in the library");return}let id="custom-"+uid();state.custom.push({id,name:n,category:$("customCategory").value.trim()||"Custom",organs:[],role:"User-defined, log only.",action:$("customNotes").value.trim()||"No validated mechanism has been provided.",source:"",color:"#9aafbf",custom:true});save();$("compoundDialog").close();["customName","customCategory","customNotes"].forEach(a=>$(a).value="");select(id);flash("Custom compound added")};
 $("observeBtn").onclick=()=>{$("obsAt").value=isoLocal(Date.now());$("observationDialog").showModal()};$("saveObs").onclick=()=>{let v=$("obsValue").value.trim(),at=new Date($("obsAt").value).getTime();if(!v||!Number.isFinite(at)||at>Date.now()+60000){flash("Enter an observation and a valid past/current time");return}state.observations.push({id:uid(),type:$("obsType").value,value:v,at,source:$("obsSource").value.trim()});save();$("observationDialog").close();$("obsValue").value="";$("obsSource").value="";changeMode(false);flash("Observation recorded")};
 $("exportBtn").onclick=()=>{const b=new Blob([JSON.stringify(state,null,2)],{type:"application/json"}),url=URL.createObjectURL(b),a=document.createElement("a");a.href=url;a.download="PhysioLab_avatar_backup.json";a.click();setTimeout(()=>URL.revokeObjectURL(url),500);flash("Backup exported")};
-$("importBtn").onclick=()=>$("importFile").click();$("importFile").onchange=async()=>{try{let f=$("importFile").files[0];if(!f)return;let p=JSON.parse(await f.text());if(![2,3].includes(p.version)||!p.profile||!Array.isArray(p.custom)||!Array.isArray(p.logs)||!Array.isArray(p.observations))throw Error("schema");const text=(v)=>String(v??"").slice(0,2000),validTime=x=>Number.isFinite(x)&&x>0;const custom=p.custom.filter(x=>typeof x.id==="string"&&x.id.startsWith("custom-")&&typeof x.name==="string").map(x=>({id:text(x.id),name:text(x.name),category:text(x.category),organs:[],role:"User-defined, log only.",action:text(x.action),source:"",color:"#9aafbf",custom:true}));const ids=new Set([...base,...custom].map(x=>x.id));const imported={version:3,profile:Object.fromEntries(["name","age","weight","height","sex"].map(k=>[k,text(p.profile[k])])),custom,logs:p.logs.filter(x=>ids.has(x.compound)&&validTime(x.at)&&Number.isFinite(x.amount)&&x.amount>0).map(x=>({id:uid(),compound:x.compound,at:x.at,amount:x.amount,unit:text(x.unit),note:text(x.note)})),observations:p.observations.filter(x=>validTime(x.at)&&typeof x.value==="string").map(x=>({id:uid(),type:text(x.type),value:text(x.value),source:text(x.source),at:x.at}))};if(!confirm("Replace the current local avatar data with this backup?"))return;state=imported;save();selected="creatine";changeMode(false);flash("Backup imported") }catch(e){flash("Could not import this backup. Use a PhysioLab V2 or V3 JSON export.")}finally{$("importFile").value=""}};
+$("importBtn").onclick=()=>$("importFile").click();$("importFile").onchange=async()=>{try{let f=$("importFile").files[0];if(!f)return;let p=JSON.parse(await f.text());if(![2,3].includes(p.version)||!p.profile||!Array.isArray(p.custom)||!Array.isArray(p.logs)||!Array.isArray(p.observations))throw Error("schema");const text=(v)=>String(v??"").slice(0,2000),validTime=x=>Number.isFinite(x)&&x>0;const custom=p.custom.filter(x=>typeof x.id==="string"&&x.id.startsWith("custom-")&&typeof x.name==="string").map(x=>({id:text(x.id),name:text(x.name),category:text(x.category),organs:[],role:"User-defined, log only.",action:text(x.action),source:"",color:"#9aafbf",custom:true}));const ids=new Set([...base,...custom].map(x=>x.id));const imported={version:3,daily:DailyLedger.normalize(p.daily,ids),profile:Object.fromEntries(["name","age","weight","height","sex"].map(k=>[k,text(p.profile[k])])),custom,logs:p.logs.filter(x=>ids.has(x.compound)&&validTime(x.at)&&Number.isFinite(x.amount)&&x.amount>0).map(x=>({id:uid(),compound:x.compound,at:x.at,amount:x.amount,unit:text(x.unit),note:text(x.note)})),observations:p.observations.filter(x=>validTime(x.at)&&typeof x.value==="string").map(x=>({id:uid(),type:text(x.type),value:text(x.value),source:text(x.source),at:x.at}))};if(!confirm("Replace the current local avatar data with this backup?"))return;state=imported;save();selected="creatine";changeMode(false);if(workspacePage==="daily")DailyUI.show();flash("Backup imported") }catch(e){flash("Could not import this backup. Use a PhysioLab V2 or V3 JSON export.")}finally{$("importFile").value=""}};
 const cv=$("avatar"),ctx=cv.getContext("2d");let W=0,H=0,S=1,CX=0,CY=0,frame=0,hit=[],lastTime=performance.now(),lastUI=0;
 const tissues=[
 {key:"brain",p:[0,.49,.04],r:[.36,.34,.30],color:"#bf91b8"},
@@ -137,7 +138,7 @@ $("pkScrub").oninput=drawReference;
 if(typeof window!=="undefined")window.addEventListener("resize",()=>{if(workspacePage==="simulator"){if(simulationId==="caffeine")drawReference();else SimulationUI.render()}});
 
 let workspacePage="avatar";
-const workspacePages={avatar:["pageAvatar","navAvatar"],compounds:["pageCompounds","navCompounds"],simulator:["pageSimulator","navSimulator"],intakes:["pageIntakes","navIntakes"],measurements:["pageMeasurements","navMeasurements"]};
+const workspacePages={daily:["pageDaily","navDaily"],avatar:["pageAvatar","navAvatar"],compounds:["pageCompounds","navCompounds"],simulator:["pageSimulator","navSimulator"],intakes:["pageIntakes","navIntakes"],measurements:["pageMeasurements","navMeasurements"]};
 function showWorkspace(page){
   if(!workspacePages[page])return;
   workspacePage=page;
@@ -145,10 +146,11 @@ function showWorkspace(page){
     $(section).hidden=key!==page;$(button).classList.toggle("on",key===page);
     if(key===page)$(button).setAttribute("aria-current","page");else $(button).removeAttribute("aria-current");
   }
-  $("timelineDisclosure").hidden=page==="compounds"||page==="simulator";
+  $("timelineDisclosure").hidden=page==="compounds"||page==="simulator"||page==="daily";
   $("dataMenu").open=false;
   
   if(page==="avatar"){renderAvatar();}
+  if(page==="daily"){DailyUI.show();}
   if(page==="simulator"){renderSimulation();requestAnimationFrame(renderSimulation);}
   if(typeof window!=="undefined")window.scrollTo(0,0);
 }
@@ -161,7 +163,7 @@ function renderSimulation(){
  $("simModel").value=m.id;$("simModelTitle").textContent=m.kind;$("simModelScope").textContent=m.scope;
  $("simCreatine").hidden=m.id!=="creatine";$("simCaffeine").hidden=m.id!=="caffeine";
  $("simAvatar").textContent="View "+base.find(r=>r.id===m.id).name+" on avatar";
- if(m.id==="creatine")SimulationUI.render();else renderReference();
+ const renderer={accumulation:()=>SimulationUI.render(),elimination:renderReference}[m.adapter];if(renderer)renderer();
 }
 $("simModel").innerHTML=ModelCatalog.available(base).map(m=>'<option value="'+m.id+'">'+m.label+'</option>').join("");
 $("simModel").onchange=()=>{const m=ModelCatalog.get($("simModel").value);if(m&&ModelCatalog.available(base).includes(m)){simulationId=m.id;renderSimulation()}};
@@ -171,4 +173,6 @@ $("showCompoundAvatar").onclick=()=>showWorkspace("avatar");
 $("quickIntake").onclick=$("logSelectedCompound").onclick=()=>{showWorkspace("intakes");$("logCompound").value=selected};
 $("openMeasurements").onclick=()=>showWorkspace("measurements");
 
+DailyUI.init({get:()=>state,registry,uid,flash,changed:()=>{save();demo=false;live=true;asof=Date.now();render();updateTime()}});
+$("dailyOpenMeasurements").onclick=()=>showWorkspace("measurements");
 render();updateTime();showWorkspace("avatar");requestAnimationFrame(tick);if(!storageOK)flash("Local storage unavailable. Export data before closing.");
