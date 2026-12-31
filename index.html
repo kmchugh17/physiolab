@@ -59,6 +59,12 @@
    <div class="sim-feedback"><h3>What the comparison means</h3><p id="simFeedback"></p></div>
   </section>
  </div>
+ <details class="panel sim-evidence" open><summary>How well does the model match human studies?</summary>
+  <p class="desc">Two held-out group measurements, neither used to set the curve. One is from a separate study; the other is from the calibration cohort. This is a limited evidence check, not independent validation.</p>
+  <div class="tablewrap sim-table"><table><thead><tr><th>Study / evidence</th><th>Protocol</th><th>Observed</th><th>Illustration</th><th>Difference</th><th>Ceiling sensitivity</th></tr></thead><tbody id="simValidationRows"></tbody></table></div>
+  <p class="desc">Difference = illustration minus observed (percentage points, pp). Sensitivity spans three arbitrary model ceilings; it is not a confidence interval. Preen reports a rounded percentage. The small samples do not validate 5 or 10 g/day curves, chronic use, or individual response.</p>
+  <details><summary>Other findings (not scored against the model)</summary><ul id="simValidationContext"></ul></details>
+ </details>
  <details class="panel sim-evidence"><summary>Study evidence and model limitations</summary>
   <p><b>Human muscle biopsy data:</b> Hultman et al., 1996, 31 healthy men across four experiments. This reference uses the three biopsy cohorts (6, 9 and 9 individuals), reported total creatine per kg dry muscle. Table 1 total creatine calculated as free creatine plus phosphocreatine; Table 2 uses reported totals. The 20g/day anchor pools the two loading cohorts by sample size. Days indicate completed days of supplementation; biopsy days 7/21/35 map to 6/20/34. <a href="https://pubmed.ncbi.nlm.nih.gov/8828669/" target="_blank" rel="noopener">Study abstract</a> · <a href="https://doi.org/10.1152/jappl.1996.81.1.232" target="_blank" rel="noopener">Full study</a>.</p>
   <p>Study doses were creatine monohydrate. The 20g/day loading group used divided doses for six days, not one 20g serving or chronic intake. The 3g/day cohort was observed for 28 days. The 5g and 10g/day scenarios are only mathematical interpolations of the model rate within the dose range; they are not independent trial measurements. No tissue estimate after 28 days for the daily lower-dose scenarios, after 6 days for continuous 20g/day, or after 34 days for the study follow-up. Those cutoffs are evidence limits, not safety thresholds.</p>

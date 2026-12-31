@@ -27,5 +27,18 @@ const CreatineSimulator=(()=>{
     const scenario=estimate(id,day,ceiling);
     return {id,label:p.label,day,cumulative:intake(id,day),observed,scenario,limit:p.limit,status:observed?'Published group mean':scenario===null?'Outside illustrative window':p.study?'Illustration between anchors':'Unvalidated dose interpolation'};
   }
-  return {source,series,protocols,anchorPoints,estimate,intake,snapshot};
+  // Held-out group means never used for calibration.
+  const evidence=[
+    {study:'Hultman et al. (1996)',kind:'Same-study holdout',protocol:'d3',day:14,n:9,observed:anchorPoints('d3')[1].pct,source:source.url},
+    {study:'Preen et al. (2003)',kind:'Separate-study holdout',protocol:'d20',day:5,n:6,observed:16,source:'https://pubmed.ncbi.nlm.nih.gov/12660409/'}
+  ];
+  const context=[
+    {study:'Preen et al. (2003)',finding:'+25% with glucose; +18% with exercise (n=6 each, five days).',reason:'Co-interventions differ from the dose-only model; not scored.',source:'https://pubmed.ncbi.nlm.nih.gov/12660409/'},
+    {study:'Casey et al. (1996)',finding:'+23.1 +/- 4.7 mmol/kg dry muscle (n=9, five days at 20 g/day).',reason:'Absolute change; baseline needed for relative comparison.',source:'https://pubmed.ncbi.nlm.nih.gov/8760078/'}
+  ];
+  function compare(ceiling=25){
+    return evidence.map(e=>{const scenario=estimate(e.protocol,e.day,ceiling),sensitivity=[22,25,30].map(c=>estimate(e.protocol,e.day,c)-e.observed);
+      return {...e,scenario,residual:scenario===null?null:scenario-e.observed,range:[Math.min(...sensitivity),Math.max(...sensitivity)]};});
+  }
+  return {source,series,protocols,anchorPoints,estimate,intake,snapshot,evidence,context,compare};
 })();

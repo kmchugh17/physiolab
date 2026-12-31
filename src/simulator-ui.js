@@ -27,6 +27,9 @@ const SimulationUI=(()=>{
     $('simLegend').innerHTML=s.ids.map(id=>'<span><i style="background:'+M.protocols[id].color+'"></i>'+M.protocols[id].label+'</span>').join('');
     $('simRows').innerHTML=s.ids.map(id=>{const q=M.snapshot(id,s.day,s.ceiling),p=M.protocols[id];const observed=q.observed?fmt(q.observed.pct)+' (n='+q.observed.n+')':'—';const status=q.scenario===null?'No estimate after day '+q.limit:q.status;return '<tr><td><b style="color:'+p.color+'">'+q.label+'</b></td><td>'+q.cumulative.toLocaleString()+' g</td><td>'+fmt(q.scenario)+'</td><td>'+observed+'</td><td>'+status+'</td></tr>';}).join('');
     $('simFeedback').textContent=$('simMode').value==='study'?'The study observed different trajectories after loading: the maintenance group stayed elevated while the cessation group declined. The dotted lines connect observed group means; they do not establish an individual clearance rate.':'The 3 and 20 g/day trial anchors show that larger daily exposure can reach an elevated muscle store faster, not necessarily create a larger eventual store. The 5 and 10 g/day curves are assumptions, not measured dose-specific outcomes.';
+    const pp=v=>v===null?'Not estimated':(v>=0?'+':'')+v.toFixed(1)+' pp';
+    $('simValidationRows').innerHTML=M.compare(s.ceiling).map(e=>'<tr><td><a href="'+e.source+'" target="_blank" rel="noopener">'+e.study+'</a><br>'+e.kind+'</td><td>'+M.protocols[e.protocol].label+' / day '+e.day+' / n='+e.n+'</td><td>'+fmt(e.observed)+'</td><td>'+fmt(e.scenario)+'</td><td>'+pp(e.residual)+'</td><td>'+pp(e.range[0])+' to '+pp(e.range[1])+'</td></tr>').join('');
+    $('simValidationContext').innerHTML=M.context.map(e=>'<li><a href="'+e.source+'" target="_blank" rel="noopener">'+e.study+'</a>: '+e.finding+' '+e.reason+'</li>').join('');
     $('simCeilingField').hidden=$('simMode').value==='study';
     draw(s);
   }

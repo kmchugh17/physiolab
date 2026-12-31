@@ -10,7 +10,8 @@
 | V4.1 | Observed measurement history with independent intake markers | Implemented prototype |
 | V4.2 | Focused avatar, compound, intake and measurement workspaces | Implemented prototype |
 | V5.0 | Creatine reference scenario comparison and published biopsy anchors | Implemented educational prototype |
-| V5.1 | Independently validated compound-specific PK/PD models | Proposed |
+| V5.1 | Held-out creatine evidence comparison and residual reporting | Implemented educational prototype |
+| V5.2 | Independent review and validation of compound-specific models | Proposed |
 | V6 | Evidence-backed interaction modelling and network pathways | Proposed |
 | V7 | Consent-based wearable/lab import with provenance | Proposed |
 | V8 | Longitudinal personal physiological digital twin; validate before individual claims | Long-term |
