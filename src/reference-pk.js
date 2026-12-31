@@ -12,7 +12,7 @@ const ReferencePK=(()=>{
    return {min:h.min,typical:h.typical,max:h.max,peakMin:t.min,peakMax:t.max,source:h.source,context:h.context};
  }
  function points(m,span=24,step=.25){
-   if(!m)return [];
+   if(!m||!Number.isFinite(span)||span<0||span>168||!Number.isFinite(step)||step<0.01)return [];
    const result=[];for(let t=0;t<=span+1e-8;t+=step)result.push({t,fast:fraction(t,m.min),typical:fraction(t,m.typical),slow:fraction(t,m.max)});
    return result;
  }

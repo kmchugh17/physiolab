@@ -1,6 +1,6 @@
 # PhysioLab Avatar
 
-An experimental educational application for exploring compound-related biological pathways, recording personal intake history, and inspecting a schematic physiological avatar. V5.1 is a static browser app without dependencies or external services.
+An experimental educational application for exploring compound-related biological pathways, recording personal intake history, and inspecting a schematic physiological avatar. V5.2 is a static browser app without dependencies or external services.
 
 ## Run
 
@@ -24,4 +24,4 @@ Run `npm test` (Node.js required, no packages to install).
 
 Personal intake logs and observations live in browser storage; neither data nor backups should be committed. The application does not infer safety, diagnose conditions, recommend dosage, or predict individual physiological state. Tissue mappings are educational references, not measured response or simultaneous effects. Pending entries are log-only. Population PK observations are distinct from individually validated models; none is currently enabled.
 
-The Simulator workspace compares hypothetical creatine protocols using biopsy anchors, explicitly unvalidated mathematical scenarios, and a limited held-out study comparison. See docs/CREATINE_REFERENCE.md.
+The Simulator workspace offers two allowlisted reference modules: caffeine elimination and hypothetical creatine protocols using biopsy anchors, explicitly unvalidated mathematical scenarios, and a limited held-out study comparison. See docs/CREATINE_REFERENCE.md.
