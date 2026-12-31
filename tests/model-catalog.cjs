@@ -1,0 +1,12 @@
+const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict'),path=require('node:path');
+const root=path.resolve(__dirname,'..'),ctx=vm.createContext({records:JSON.parse(fs.readFileSync(path.join(root,'data/compound_registry.json'),'utf8')).records});
+vm.runInContext(fs.readFileSync(path.join(root,'src/model-catalog.js'),'utf8'),ctx);
+const run=s=>vm.runInContext(s,ctx);
+assert.equal(run('ModelCatalog.available(records).length'),2);
+assert.equal(run('ModelCatalog.forRecord(records.find(r=>r.id==="creatine")).id'),'creatine');
+assert.equal(run('ModelCatalog.forRecord(records.find(r=>r.id==="caffeine")).id'),'caffeine');
+assert.equal(run('ModelCatalog.forRecord({...records.find(r=>r.id==="creatine"),custom:true})'),null);
+assert.equal(run('ModelCatalog.forRecord({...records.find(r=>r.id==="caffeine"),review_status:"pending_review"})'),null);
+assert.equal(run('ModelCatalog.get("unknown")'),null);
+assert.equal(run('ModelCatalog.available([]).length'),0);
+console.log('PASS: allowlisted model IDs, reviewed status, no imported activation, unknown model excluded');

@@ -14,3 +14,8 @@ Build a scientifically defensible personal physiological avatar that separates r
 - Keep source-backed qualitative tissue mapping visually distinct from measured data and future calibrated models.
 - Run npm test before committing; record browser QA limitations honestly.
 - See docs/REGISTRY_PROTOCOL.md and docs/ROADMAP.md for review and development priorities.
+
+## Cross-agent handoff
+- Read [AGENT_NOTES.md](AGENT_NOTES.md) at the start of each session for user goals, current status, decisions, known gaps and reviewer entries. Confirm current Git branch and commit independently.
+- After material changes or project decisions, update the status and append a concise dated handoff note with rationale, verification and next steps. For independent reviews, use the template in AGENT_NOTES.md and keep findings evidence-backed.
+- Never include private personal information, raw chat transcripts, tokens or personal health logs in agent notes. Keep notes distinct from binding project instructions and primary evidence.
